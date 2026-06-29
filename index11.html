@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Real-time Dashboard</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #f0f2f5;
+        padding: 20px;
+      }
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        max-width: 500px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .value {
+        font-size: 48px;
+        font-weight: bold;
+        color: #007bff;
+        margin: 20px 0;
+      }
+      .status {
+        color: #666;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      
+        <hr />
+
+        <div class="status">Device: <span id="device">-</span></div>
+
+        <div class="status">
+          เวลาอัปเดตล่าสุด:
+          <span id="time">-</span>
+        </div>
+
+        <div class="value"><span id="metric">0</span></div>
+
+        <div class="status" id="connection-status" style="color: orange">
+          กำลังเชื่อมต่อเซิร์ฟเวอร์...
+        </div>
+      </div>
+      
+    </div>
+
+    <script>
+      const socket = new WebSocket("ws://localhost:8080");
+
+      const metric = document.getElementById("metric");
+      const time = document.getElementById("time");
+      const status = document.getElementById("connection-status");
+      const device = document.getElementById("device");
+
+      socket.onopen = () => {
+        status.innerHTML = "🟢 Connected";
+        status.style.color = "green";
+      };
+
+      socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        if (data.type === "DATA") {
+          device.textContent = data.device;
+
+          metric.textContent = `${data.status_value} ${data.unit}`;
+
+          time.textContent = data.time;
+
+          // Bonus 2
+          if (Number(data.status_value) > 80) {
+            document.body.style.background = "#ffb3b3";
+          } else {
+            document.body.style.background = "#f0f2f5";
+          }
+        }
+      };
+
+      socket.onerror = () => {
+        status.innerHTML = "❌ Connection Error";
+        status.style.color = "red";
+      };
+
+      socket.onclose = () => {
+        status.innerHTML = "Disconnected";
+        status.style.color = "red";
+      };
+    </script>
+  </body>
+</html>
